@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Project Foundry</title>
+<meta name="description" content="Extrais, fonds, assemble et vends jusqu'à racheter la planète. Un jeu d'automatisation industrielle, seul ou jusqu'à quatre en réseau local. Essai gratuit sur Mac et Windows.">
+<meta property="og:title" content="Project Foundry">
+<meta property="og:description" content="Extrais, fonds, assemble et vends jusqu'à racheter la planète.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dkmghost.github.io/project-foundry/">
+<meta property="og:image" content="https://dkmghost.github.io/project-foundry/img/partage.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="img/icone.svg">
+<script>document.documentElement.classList.add("js")</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link rel="modulepreload" href="js/page.js">
+<link rel="preload" as="font" type="font/ttf" href="fonts/BarlowSemiCondensed-SemiBold.ttf" crossorigin>
+<style>
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/BarlowSemiCondensed-Medium.ttf)}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/BarlowSemiCondensed-SemiBold.ttf)}
+:root{color-scheme:dark;--mer:#031226;--ecume:#eef1ec;--sang:#b72d49}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--mer)}
+body{margin:0;background:var(--mer);color:var(--ecume);font:500 17px/1.55 Barlow,"Arial Narrow",sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,figure,ul{margin:0}
+h1,h2{font-weight:600;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(44px,5.2vw,76px)}
+h2{font-size:clamp(34px,3.8vw,52px)}
+h3{font-size:21px;font-weight:600;line-height:1.2}
+p{max-width:62ch;text-wrap:pretty}
+a{color:inherit}
+section,footer{padding:clamp(56px,7vw,104px) max(5vw,18px)}
+.in{max-width:1240px;margin:auto}
+.duo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);align-items:center}
+.duo.inv{grid-template-columns:minmax(0,8fr) minmax(0,5fr)}
+.txt{display:grid;gap:18px}
+.btn{position:relative;overflow:hidden;transition:background .25s,transform .25s;display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:4px;background:var(--sang);color:#fff;font-size:18px;font-weight:600;text-decoration:none}
+.btn:hover{background:#cf3b58;transform:translateY(-2px)}
+.btn:not(.vide)::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#ffffff59 50%,#fff0 65%);transform:translateX(-110%)}
+.btn:not(.vide):hover::after{transform:translateX(110%);transition:transform .7s}
+.btn.vide{background:none;box-shadow:inset 0 0 0 2px currentColor}
+.btn.vide:hover{background:#ffffff1f}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* Barre du haut */
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:28px;padding:14px max(5vw,18px);transition:background .4s,padding .4s}
+header::after{content:"";position:absolute;inset:0 0 -50px;z-index:-1;pointer-events:none;background:linear-gradient(#020812c4,#02081266 50%,#02081200);opacity:0;transition:opacity .4s}
+.defile header::after{opacity:1}
+.plein header{background:#031226}
+.plein header::after{opacity:0}
+header a{text-decoration:none;padding:10px 0}
+header nav{display:flex;align-items:center;gap:30px}
+header nav a:not(.btn-nav){position:relative}
+header nav a:not(.btn-nav)::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+header nav a:hover::after{transform:none}
+.btn-nav{padding:9px 20px;border-radius:4px;background:#fff;color:#0a1220;font-weight:600;transition:background .25s}
+.btn-nav:hover{background:#ffd3c4}
+.logo{display:flex;align-items:center;gap:12px;margin-right:auto;font-size:21px;font-weight:600}
+.logo img{width:38px}
+#jauge{position:fixed;inset:0 0 auto;height:3px;z-index:6;background:#ff8a4c;transform:scaleX(0);transform-origin:left}
+
+/* Mondes en 3D : la toile reste fixe derrière, les chapitres défilent devant */
+#toile{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;opacity:0;transition:opacity .5s}
+main,footer{position:relative;z-index:1}
+.monde{position:relative;padding:0;height:230svh}
+#haut{height:210svh}
+#lancement{height:300svh}
+.colle{position:sticky;top:0;height:100svh;display:flex;align-items:center;padding:90px max(5vw,18px) 60px;overflow:hidden}
+.colle::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#020812c4 5%,#02081270 32%,#02081200 56%)}
+.droite .colle::before{transform:scaleX(-1)}
+.colle>.txt{position:relative;width:min(1240px,100%);margin:auto}
+.colle>.txt>*{max-width:480px}
+.droite .colle>.txt>*{justify-self:end;width:480px}
+.monde h2{font-size:clamp(36px,4.4vw,62px)}
+.monde p{font-size:19px;line-height:1.5;text-shadow:0 1px 12px #020812b3}
+#haut .txt{gap:22px}
+#haut p{font-size:21px;line-height:1.45}
+.actions{display:flex;flex-wrap:wrap;gap:14px}
+.repli{position:absolute;inset:0;z-index:-1;overflow:hidden;transition:opacity 1s}
+.repli img{width:100%;height:100%;object-fit:cover}
+.pret .repli{opacity:0}
+.plat .repli{opacity:1}
+.plat .monde,.plat #haut,.plat #lancement,.monde.plat{height:auto}
+.plat #toile{display:none}
+.descendre{position:absolute;left:50%;bottom:26px;width:26px;height:42px;margin-left:-13px;border:2px solid #ffffffb3;border-radius:14px}
+.descendre::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:goutte 1.8s infinite}
+@keyframes goutte{0%{transform:none;opacity:0}30%{opacity:1}80%,100%{transform:translateY(15px);opacity:0}}
+
+/* Entrées au défilement ; sans script tout est visible */
+.js .vient{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.8,.2,1) var(--d,0s),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+.js .vient.vu{opacity:1;transform:none}
+.js .penche.vient.vu{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:opacity .9s,transform .4s ease-out}
+.fenetre{overflow:hidden;border-radius:6px;box-shadow:0 30px 70px #0006}
+.fenetre img{width:100%;scale:1.12;translate:0 var(--p,0);will-change:translate}
+.penche{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+
+/* Usine */
+#mesures{background:#2b2421}
+.chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.chiffres b{display:block;font-variant-numeric:tabular-nums;font-size:clamp(46px,9vw,132px);line-height:1;font-weight:600;color:#ff8a4c}
+
+#rivaux{background:#dd9442;color:#1f1206}
+#ville{background:#1a1a33}
+.tete{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px clamp(24px,4vw,64px);align-items:end;margin-bottom:clamp(28px,3.5vw,48px)}
+.compare{position:relative;--x:50%;overflow:hidden;aspect-ratio:16/9}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.compare img+img{clip-path:inset(0 0 0 var(--x))}
+.compare i{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}
+.compare i::after{content:"";position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46' fill='none' stroke='%231a1a33' stroke-width='3'%3E%3Cpath d='M18 15l-8 8 8 8M28 15l8 8-8 8'/%3E%3C/svg%3E")}
+.compare input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.compare:focus-within{outline:3px solid #fff;outline-offset:3px}
+.compare span{position:absolute;bottom:14px;padding:4px 12px;background:#0c0c1ccc;border-radius:3px;font-weight:600;pointer-events:none}
+.compare span:nth-of-type(1){left:14px}.compare span:nth-of-type(2){right:14px}
+
+/* Galerie */
+#images{background:#031226}
+.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(5vw,18px));padding:0 max(5vw,18px) 16px;scroll-padding-inline:max(5vw,18px);scrollbar-color:#6c7d92 transparent}
+.rail figure{flex:0 0 min(760px,84vw);scroll-snap-align:start}
+.rail .fenetre{box-shadow:none}
+.rail .fenetre img{scale:1;transition:scale 1.1s cubic-bezier(.2,.8,.2,1)}
+.rail figure:hover .fenetre img{scale:1.06}
+.rail figcaption{padding-top:12px;max-width:60ch}
+.rail b{font-weight:600;font-size:20px;display:block}
+.fleches{display:flex;gap:10px;justify-self:end}
+.fleches button{width:52px;height:52px;border:2px solid currentColor;border-radius:50%;background:none;color:inherit;font:600 24px/1 Barlow,sans-serif;cursor:pointer}
+.fleches button:hover{background:#ffffff1f}
+
+#plusieurs{background:#17332f}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:clamp(36px,4.5vw,64px);padding:0;list-style:none}
+.modes li{border-top:2px solid #6fae9f;padding-top:14px}
+.modes p{margin-top:6px}
+
+#telecharger{background:var(--sang);color:#fff}
+#telecharger .duo{align-items:start}
+.boite{background:#fff;color:#1f0d12;padding:clamp(24px,3vw,40px);display:grid;gap:18px;border-radius:4px}
+.prix{font-size:clamp(34px,4vw,54px);font-weight:600;line-height:1.05}
+.boite ul{padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.boite li{padding:10px 0;border-top:1px solid #1f0d1233}
+.boite .btn{justify-self:start}
+details{border-top:1px solid #ffffff59;padding-top:14px}
+summary{cursor:pointer;font-size:19px;font-weight:600}
+details p{margin-top:8px}
+.boite .btn:focus-visible{outline-color:#1f0d12}
+[hidden]{display:none!important}
+
+footer{background:#031226;padding-block:36px}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+footer a{padding:10px 0;text-decoration:none}
+
+@media(max-width:860px){
+ header nav a:not(.btn-nav){display:none}
+ .duo,.duo.inv,.tete{grid-template-columns:minmax(0,1fr)}
+ .duo.inv .txt{order:-1}
+ .fleches{justify-self:start}
+ .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .colle{align-items:flex-end;padding:80px 18px 34px}
+ .colle::before,.droite .colle::before{transform:none;background:linear-gradient(#02081200 34%,#020812d9 62%,#020812f2)}
+ .colle>.txt>*,.droite .colle>.txt>*{max-width:none;width:auto;justify-self:stretch}
+ #haut .actions{justify-self:start}
+ .colle>.txt{margin:auto auto 0}
+ .monde p,#haut p{font-size:17px}
+ .monde .txt{gap:13px}
+ .descendre{display:none}
+ .compare{aspect-ratio:4/3}
+}
+@media(max-width:520px){
+ .modes,.boite ul{grid-template-columns:minmax(0,1fr)}
+ .chiffres{gap:14px;font-size:16px;line-height:1.3}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .vient{opacity:1;transform:none;transition:none}.descendre::after{animation:none}.btn,.btn::after,.penche{transition:none!important}.monde,#haut,#lancement{height:130svh}}
+</style>
+</head>
+<body>
+<canvas id="toile" aria-hidden="true"></canvas>
+<div id="jauge" aria-hidden="true"></div>
+<header>
+  <a class="logo" href="#haut"><img src="img/icone.svg" alt="" width="38" height="38">Project Foundry</a>
+  <nav aria-label="Sections">
+    <a href="#jeu">Le jeu</a>
+    <a href="#images">Images</a>
+    <a href="#plusieurs">À plusieurs</a>
+    <a class="btn-nav" href="#telecharger">Télécharger</a>
+  </nav>
+</header>
+
+<main>
+<section class="monde" id="haut" data-monde="mer">
+  <div class="colle"><div class="repli"><picture><source media="(max-width:860px)" srcset="img/monde-haut-m.webp"><img src="img/monde-haut.webp" alt="" fetchpriority="high"></picture></div><div class="txt">
+    <h1>Rachète la planète.</h1>
+    <p>Tu débarques avec zéro crédit et tes deux mains. Extrais, fonds, assemble et vends, jusqu'à réunir la somme que réclame le Conseil galactique. Le reste de la planète n'est pas toujours d'accord.</p>
+    <div class="actions"><a class="btn" href="#telecharger">Essayer gratuitement</a><a class="btn vide" href="#images">Voir les images</a></div>
+  </div><span class="descendre" aria-hidden="true"></span></div>
+</section>
+
+<section class="monde" id="jeu" data-monde="usine">
+  <div class="colle"><div class="repli"><picture><source media="(max-width:860px)" srcset="img/monde-jeu-m.webp"><img src="img/monde-jeu.webp" alt="" loading="lazy"></picture></div><div class="txt">
+    <h2 class="vient">Tout commence par un caillou ramassé à la main</h2>
+    <p class="vient" style="--d:.1s">Puis une fonderie, un convoyeur, un bras mécanique. Bientôt le minerai entre d'un côté et des circuits sortent de l'autre, sans que tu touches à rien.</p>
+    <p class="vient" style="--d:.2s">Chaque objet existe vraiment sur ses tapis et ses rails. Une ligne marche bien ? Enregistre son plan et confie la suivante à tes drones bâtisseurs.</p>
+  </div></div>
+</section>
+
+<section id="mesures"><div class="in chiffres">
+  <div class="vient"><b data-n="80" data-s="+">80+</b>bâtiments à poser</div>
+  <div class="vient" style="--d:.12s"><b data-n="130" data-s="">130</b>recettes à enchaîner</div>
+  <div class="vient" style="--d:.24s"><b data-n="80" data-s="+">80+</b>technologies à découvrir</div>
+</div></section>
+
+<section id="rivaux"><div class="in duo inv">
+  <div class="penche vient" data-penche><div class="fenetre" data-glisse><img src="img/entreprises.webp" alt="Les trains d'une entreprise rivale relient sa mine et sa fonderie en bord de mer" width="2000" height="1250" loading="lazy"></div></div>
+  <div class="txt">
+    <h2 class="vient">Tu n'es pas la seule usine du coin</h2>
+    <p>Avec Industrial Empires, chaque peuple a son entreprise. Elle ouvre des mines, pose ses propres voies ferrées et vend sur le même marché que toi.</p>
+    <p>Entre à son capital, réponds à ses appels d'offres, inonde le marché pour l'étouffer, ou rachète ses sites et raccorde-les à ton usine.</p>
+    <p>Et si les affaires tournent mal, il reste l'embargo, et la guerre.</p>
+  </div>
+</div></section>
+
+<section id="ville"><div class="in">
+  <div class="tete">
+    <h2 class="vient">Une ville pousse autour de tes machines</h2>
+    <p>Loge des habitants, nourris-les, trace des rues, ouvre des magasins. Ils travaillent, consomment, paient des impôts et se coincent dans les bouchons que tu leur as dessinés.</p>
+  </div>
+  <div class="compare vient" id="compare">
+    <img src="img/ville-jour.webp" alt="La ville en plein jour" width="2000" height="1250" loading="lazy">
+    <img src="img/ville-nuit.webp" alt="La même ville la nuit, éclairée par ses fonderies" width="2000" height="1250" loading="lazy">
+    <span>11 h</span><span>21 h 30</span><i></i>
+    <input id="heure" type="range" min="0" max="100" value="50" aria-label="Comparer le jour et la nuit">
+  </div>
+</div></section>
+
+<section class="monde droite" id="fonds" data-monde="abysses">
+  <div class="colle"><div class="repli"><picture><source media="(max-width:860px)" srcset="img/monde-fonds-m.webp"><img src="img/monde-fonds.webp" alt="" loading="lazy"></picture></div><div class="txt">
+    <h2 class="vient">Sous la mer, une seconde carte</h2>
+    <p class="vient" style="--d:.1s">Prends la barre d'un sous-marin, gagne le large et plonge. En bas : des galeries, des sources brûlantes et cinq ruines à fouiller en scaphandre.</p>
+    <p class="vient" style="--d:.2s">Installe une base, des foreuses et un monte-charge vers la surface. Leur vacarme attire du monde. Le plus gros s'appelle le léviathan.</p>
+  </div></div>
+</section>
+
+<section class="monde" id="lancement" data-monde="decollage">
+  <div class="colle"><div class="repli"><picture><source media="(max-width:860px)" srcset="img/monde-lancement-m.webp"><img src="img/monde-lancement.webp" alt="" loading="lazy"></picture></div><div class="txt">
+    <h2 class="vient">Puis monte dans la fusée</h2>
+    <p class="vient" style="--d:.1s">Quatre étapes de montage occupent toute l'usine. Ensuite, tu grimpes à bord, l'écoutille se ferme, et tout ce que tu as construit devient très petit.</p>
+  </div></div>
+</section>
+
+<section class="monde droite" id="lune" data-monde="lune">
+  <div class="colle"><div class="repli"><picture><source media="(max-width:860px)" srcset="img/monde-lune-m.webp"><img src="img/monde-lune.webp" alt="" loading="lazy"></picture></div><div class="txt">
+    <h2 class="vient">Séléa t'attend, et tu n'es pas le premier</h2>
+    <p class="vient" style="--d:.1s">Pose-toi sur la lune et explore-la à pied : une sonde écrasée, une géode géante, une base abandonnée et un monolithe.</p>
+    <p class="vient" style="--d:.2s">De là-haut, la planète tient derrière ton pouce. Il ne reste plus qu'à la payer.</p>
+  </div></div>
+</section>
+
+<section id="images"><div class="in">
+  <div class="tete">
+    <div><h2 class="vient">Autres nouvelles de la planète</h2><p>Images prises dans le jeu.</p></div>
+    <div class="fleches"><button id="avant" type="button" aria-label="Image précédente">←</button><button id="apres" type="button" aria-label="Image suivante">→</button></div>
+  </div>
+  <div class="rail" id="rail" tabindex="0" role="region" aria-label="Images du jeu"></div>
+</div></section>
+
+<section id="plusieurs"><div class="in">
+  <div class="tete">
+    <h2 class="vient">Seul, ou jusqu'à quatre ingénieurs</h2>
+    <p>En réseau local, vous partagez la même usine, les mêmes crédits et les mêmes ennuis. Chacun garde son inventaire, et un ami peut rejoindre une partie déjà lancée.</p>
+  </div>
+  <ul class="modes">
+    <li class="vient"><h3>Découverte</h3><p>Aucune attaque et des gisements riches, pour apprendre tranquille.</p></li>
+    <li class="vient"><h3>Classique</h3><p>Une faune à surveiller et des voisins avec qui traiter.</p></li>
+    <li class="vient"><h3>Survie</h3><p>Ressources rares, faune hostile et voisins belliqueux.</p></li>
+    <li class="vient"><h3>Créatif</h3><p>Tout est débloqué et gratuit. Météorites sur commande.</p></li>
+  </ul>
+</div></section>
+
+<section id="telecharger"><div class="in duo">
+  <div class="txt">
+    <h2 class="vient">La planète a un prix. Le jeu, non.</h2>
+    <p>Télécharge-le et joue : pas de compte, pas de paiement. Le jeu est encore en chantier, attends-toi à croiser quelques bugs.</p>
+    <details id="aide-mac"><summary>Le Mac refuse de l'ouvrir ?</summary><p>Le jeu n'est pas encore signé auprès d'Apple. Décompresse le fichier, ouvre le jeu une fois, puis va dans Réglages Système, Confidentialité et sécurité, et clique sur « Ouvrir quand même ».</p></details>
+    <details id="aide-windows"><summary>Windows affiche un écran bleu ?</summary><p>Windows ne connaît pas encore le jeu. Décompresse le fichier, lance ProjectFoundry.exe, clique sur « Informations complémentaires », puis sur « Exécuter quand même ».</p></details>
+  </div>
+  <div class="boite vient">
+    <div class="prix" id="prix">Bientôt disponible</div>
+    <div class="actions" id="versions" hidden></div>
+    <p id="version" hidden></p>
+    <ul>
+      <li>Jeu en français</li>
+      <li>1 à 4 joueurs en réseau local</li>
+      <li>Industrial Empires</li>
+      <li>Bases sous-marines et voyage lunaire</li>
+      <li>macOS 11 ou plus récent</li>
+      <li>Windows 10 ou 11, 64 bits</li>
+    </ul>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="in">
+  <a class="logo" href="#haut"><img src="img/icone.svg" alt="" width="38" height="38" loading="lazy">Project Foundry</a>
+  <span>Les scènes en 3D sont montées avec les modèles du jeu. Le jeu, lui, se joue vu du dessus.</span>
+</div></footer>
+
+<script>
+{
+/* À REMPLIR à chaque nouvelle version. Une version sans « lien » n'est pas proposée ;
+   si aucune n'a de lien, la page annonce « Bientôt disponible ». */
+const JEU={version:'1.26',mac:{lien:'https://github.com/DkmGhost/project-foundry/releases/latest/download/ProjectFoundry-macOS.zip',taille:'600 Mo'},windows:{lien:'https://github.com/DkmGhost/project-foundry/releases/latest/download/ProjectFoundry-Windows.zip',taille:'570 Mo'}};
+
+const $=i=>document.getElementById(i);
+{
+  // La version de l'appareil du visiteur passe en premier.
+  const surMac=/Mac/.test(navigator.platform)&&!navigator.maxTouchPoints;
+  const pretes=[['mac','Mac'],['windows','Windows']].filter(([c])=>JEU[c].lien);
+  if(!surMac)pretes.reverse();
+  for(const [c,nom] of pretes){
+    const a=document.createElement('a');a.className='btn';a.href=JEU[c].lien;
+    a.textContent=`Télécharger pour ${nom}`+(JEU[c].taille?` (${JEU[c].taille})`:'');$('versions').append(a);
+  }
+  $('aide-mac').hidden=!JEU.mac.lien;$('aide-windows').hidden=!JEU.windows.lien;
+  if(pretes.length){
+    $('prix').textContent='Gratuit';$('versions').hidden=$('version').hidden=false;
+    $('version').textContent=`Version ${JEU.version}. À installer sur un ordinateur, pas sur un téléphone.`;
+  }else{
+    document.querySelector('.btn-nav').textContent='Sortie';
+    document.querySelector('#haut .btn').textContent='Bientôt disponible';
+  }
+}
+
+const IMAGES=[
+ ['behemoth','Un béhémoth garde son trésor','Il ne partage pas. Viens armé, en tank ou en Mecha.'],
+ ['plateforme','Du pétrole au large','Une plateforme, un pétrolier, une raffinerie flottante et des câbles au fond de l\'eau.'],
+ ['convoi','Convoi en eaux dangereuses','Loin des côtes rôdent requins, forbans et pieuvres géantes. Fais escorter tes cargos.'],
+ ['colonie','Les premiers habitants','De l\'eau, des vivres, un toit. Après, ils demanderont des meubles.'],
+ ['meteorites','Pluie de météorites','Elles épargnent tes bâtiments et laissent iridium et métaux rares dans leurs cratères.'],
+ ['rail','Le train de 9 heures','Gares, signaux et horaires, ou les commandes de la locomotive si tu préfères conduire.'],
+ ['ruines','Quelqu\'un était là avant','Cinq ruines englouties attendent au fond.'],
+ ['lune','Premiers pas sur Séléa','L\'atterrisseur te ramène quand tu veux.'],
+];
+$('rail').innerHTML=IMAGES.map(([f,t,d])=>`<figure><div class="fenetre"><img src="img/${f}.webp" alt="" width="1500" height="844" loading="lazy"></div><figcaption><b>${t}</b>${d}</figcaption></figure>`).join('');
+const calme=matchMedia('(prefers-reduced-motion:reduce)');
+const pas=s=>$('rail').scrollBy({left:s*($('rail').firstElementChild.offsetWidth+18),behavior:calme.matches?'auto':'smooth'});
+$('avant').addEventListener('click',()=>pas(-1));
+$('apres').addEventListener('click',()=>pas(1));
+$('rail').addEventListener('keydown',e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();pas(s)}});
+
+const regler=()=>$('compare').style.setProperty('--x',$('heure').value+'%');
+$('heure').addEventListener('input',()=>{touche=true;regler()});regler();
+
+/* Animations de la page */
+let touche=false;
+const vivant=!calme.matches;
+const balai=()=>{const d=performance.now();const pas=n=>{if(touche)return;const k=Math.min(1,(n-d)/2600);$('heure').value=50+Math.sin(k*Math.PI*2)*38*(1-k*.35);regler();if(k<1)requestAnimationFrame(pas)};requestAnimationFrame(pas)};
+const compte=b=>{const n=+b.dataset.n,d=performance.now();const pas=t=>{const k=Math.min(1,(t-d)/1400);b.textContent=Math.round(n*(1-Math.pow(1-k,4)))+(k===1?b.dataset.s:'');if(k<1)requestAnimationFrame(pas)};requestAnimationFrame(pas)};
+document.querySelectorAll('.modes .vient').forEach((e,i)=>e.style.setProperty('--d',i*.1+'s'));
+const voir=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){voir.unobserve(e.target);e.target.classList.add('vu');if(vivant){if(e.target.id==='compare')setTimeout(balai,500);const b=e.target.querySelector('[data-n]');if(b)compte(b)}}},{threshold:.2});
+document.querySelectorAll('.vient').forEach(e=>voir.observe(e));
+const glisse=[...document.querySelectorAll('[data-glisse]')];
+const scenes=[...document.querySelectorAll('.monde')];
+const defile=()=>{const h=document.documentElement;h.classList.toggle('defile',scrollY>40);h.classList.toggle('plein',!scenes.some(e=>{const r=e.getBoundingClientRect();return r.top<=40&&r.bottom>40}));$('jauge').style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;if(vivant)for(const g of glisse){const r=g.getBoundingClientRect();g.style.setProperty('--p',((r.top+r.height/2)/innerHeight-.5)*-9+'%')}};
+addEventListener('scroll',defile,{passive:true});defile();
+if(vivant)for(const p of document.querySelectorAll('[data-penche]')){p.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=p.getBoundingClientRect();p.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*9+'deg');p.style.setProperty('--rx',((e.clientY-r.top)/r.height-.5)*-7+'deg')});p.addEventListener('pointerleave',()=>{p.style.setProperty('--ry','0deg');p.style.setProperty('--rx','0deg')})}
+}
+</script>
+<script type="module" src="js/page.js"></script>
+</body>
+</html>
