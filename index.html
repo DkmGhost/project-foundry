@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Project Foundry</title>
+<meta name="claude:search" content="Page de présentation et de téléchargement gratuit de Project Foundry, un jeu d'automatisation industrielle en 2D pour Mac et Windows. On y découvre l'usine, la ville, la mer, les fonds marins et la lune à travers cinq scènes en 3D animées au défilement, un comparateur jour et nuit et une galerie à faire défiler. Site vitrine de jeu vidéo, landing page, page produit.">
 <meta name="description" content="Extrais, fonds, assemble et vends jusqu'à racheter la planète. Un jeu d'automatisation industrielle, seul ou jusqu'à quatre en réseau local. Essai gratuit sur Mac et Windows.">
 <meta property="og:title" content="Project Foundry">
 <meta property="og:description" content="Extrais, fonds, assemble et vends jusqu'à racheter la planète.">
@@ -102,6 +103,7 @@ main,footer{position:relative;z-index:1}
 
 #rivaux{background:#dd9442;color:#1f1206}
 #ville{background:#1a1a33}
+#vivant{background:#123322}
 .tete{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px clamp(24px,4vw,64px);align-items:end;margin-bottom:clamp(28px,3.5vw,48px)}
 .compare{position:relative;--x:50%;overflow:hidden;aspect-ratio:16/9}
 .compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -202,9 +204,9 @@ footer a{padding:10px 0;text-decoration:none}
 </section>
 
 <section id="mesures"><div class="in chiffres">
-  <div class="vient"><b data-n="80" data-s="+">80+</b>bâtiments à poser</div>
-  <div class="vient" style="--d:.12s"><b data-n="130" data-s="">130</b>recettes à enchaîner</div>
-  <div class="vient" style="--d:.24s"><b data-n="80" data-s="+">80+</b>technologies à découvrir</div>
+  <div class="vient"><b data-n="110" data-s="+">110+</b>bâtiments à poser</div>
+  <div class="vient" style="--d:.12s"><b data-n="190" data-s="+">190+</b>recettes à enchaîner</div>
+  <div class="vient" style="--d:.24s"><b data-n="100" data-s="+">100+</b>technologies à découvrir</div>
 </div></section>
 
 <section id="rivaux"><div class="in duo inv">
@@ -228,6 +230,16 @@ footer a{padding:10px 0;text-decoration:none}
     <span>11 h</span><span>21 h 30</span><i></i>
     <input id="heure" type="range" min="0" max="100" value="50" aria-label="Comparer le jour et la nuit">
   </div>
+</div></section>
+
+<section id="vivant"><div class="in duo">
+  <div class="txt">
+    <h2 class="vient">Et si la planète repoussait ?</h2>
+    <p>Avec Genetic Revolution, croise des plantes au laboratoire, garde les meilleurs gènes et crée des espèces : une canne qui donne du polymère, un arbre qui avale la fumée, un autre qui brille la nuit.</p>
+    <p>Plante une forêt en plein désert, élève des bêtes qui travaillent pour toi, fais tomber la pluie et ramène une rivière.</p>
+    <p>Ou garde tes cheminées allumées. La planète prend peu à peu le visage de ce que tu construis.</p>
+  </div>
+  <div class="penche vient" data-penche><div class="fenetre" data-glisse><img src="img/foret.webp" alt="Une forêt vivante a remplacé le désert autour d'une serre et d'un laboratoire génétique" width="2000" height="1250" loading="lazy"></div></div>
 </div></section>
 
 <section class="monde droite" id="fonds" data-monde="abysses">
@@ -286,9 +298,10 @@ footer a{padding:10px 0;text-decoration:none}
     <div class="actions" id="versions" hidden></div>
     <p id="version" hidden></p>
     <ul>
-      <li>Jeu en français</li>
+      <li>En français, anglais et portugais</li>
+      <li>Tutoriel en 40 chapitres</li>
       <li>1 à 4 joueurs en réseau local</li>
-      <li>Industrial Empires</li>
+      <li>Industrial Empires et Genetic Revolution</li>
       <li>Bases sous-marines et voyage lunaire</li>
       <li>macOS 11 ou plus récent</li>
       <li>Windows 10 ou 11, 64 bits</li>
@@ -306,7 +319,7 @@ footer a{padding:10px 0;text-decoration:none}
 {
 /* À REMPLIR à chaque nouvelle version. Une version sans « lien » n'est pas proposée ;
    si aucune n'a de lien, la page annonce « Bientôt disponible ». */
-const JEU={version:'1.26',mac:{lien:'https://github.com/DkmGhost/project-foundry/releases/latest/download/ProjectFoundry-macOS.zip',taille:'600 Mo'},windows:{lien:'https://github.com/DkmGhost/project-foundry/releases/latest/download/ProjectFoundry-Windows.zip',taille:'570 Mo'}};
+const JEU={version:'1.33',mac:{lien:'https://github.com/DkmGhost/project-foundry/releases/latest/download/ProjectFoundry-macOS.zip',taille:'810 Mo'},windows:{lien:'https://github.com/DkmGhost/project-foundry/releases/latest/download/ProjectFoundry-Windows.zip',taille:'790 Mo'}};
 
 const $=i=>document.getElementById(i);
 {
@@ -329,6 +342,8 @@ const $=i=>document.getElementById(i);
 }
 
 const IMAGES=[
+ ['lanternes','La forêt qui éclaire la nuit','Des arbres-lanternes, nés au laboratoire. Plus besoin de projecteurs.'],
+ ['visage','Le visage de ta planète','Une forge ou un jardin ? Elle change d\'aspect selon ce que tu bâtis.'],
  ['behemoth','Un béhémoth garde son trésor','Il ne partage pas. Viens armé, en tank ou en Mecha.'],
  ['plateforme','Du pétrole au large','Une plateforme, un pétrolier, une raffinerie flottante et des câbles au fond de l\'eau.'],
  ['convoi','Convoi en eaux dangereuses','Loin des côtes rôdent requins, forbans et pieuvres géantes. Fais escorter tes cargos.'],
