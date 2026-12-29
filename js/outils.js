@@ -6,7 +6,7 @@ export const mele = (a, b, k) => a + (b - a) * k;
 export const doux = (x, a = 0, b = 1) => { const k = borne((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 export const hasard = graine => () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
 
-const PETIT = Math.min(screen.width, screen.height) < 700;
+export const PETIT = Math.min(screen.width, screen.height) < 700;
 
 // L'image est décodée hors du fil principal : la page reste fluide pendant le chargement.
 async function texture(blob, couleur) {
@@ -30,6 +30,16 @@ const faits = new Map();
 export function modele(nom) {
   if (!faits.has(nom)) faits.set(nom, lire(nom));
   return faits.get(nom);
+}
+
+/** Rend la mémoire d'un monde quitté. « gardes » : les mondes encore là, qui peuvent partager des modèles. */
+export function liberer(scene, gardes) {
+  const pieces = s => { const v = new Set(); s.traverse(o => { if (o.geometry) v.add(o.geometry); for (const m of [o.material].flat()) if (m) { v.add(m); for (const x of [...Object.values(m), ...Object.values(m.uniforms || {}).map(u => u.value)]) if (x?.isTexture) v.add(x); } }); return v; };
+  const utiles = new Set(gardes.flatMap(s => [...pieces(s)]));
+  for (const x of pieces(scene)) if (!utiles.has(x)) { x.dispose(); if (x.isTexture) x.image?.close?.(); }
+  scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); o.skeleton?.dispose(); if (o.isLight) o.shadow?.dispose(); });
+  scene.environment?.userData.cible?.dispose();
+  faits.clear();
 }
 
 async function lire(nom) {
@@ -89,11 +99,12 @@ export function reflets(rendu, haut, horizon, bas, lampes = []) {
   const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(rendu), c = h => { const k = new THREE.Color(h); return `vec3(${k.r.toFixed(4)},${k.g.toFixed(4)},${k.b.toFixed(4)})`; };
   s.add(dome(`vec3 ciel(vec3 d){return d.y>0.?mix(${c(horizon)},${c(haut)},pow(d.y,.55)):mix(${c(horizon)}*.6,${c(bas)},pow(-d.y,.4));}`, {}, 50));
   for (const [x, y, z, r, h, k] of lampes) { const l = new THREE.Mesh(new THREE.SphereGeometry(r), new THREE.MeshBasicMaterial({ color: new THREE.Color(h).multiplyScalar(k) })); l.position.set(x, y, z); s.add(l); }
-  const t = pm.fromScene(s, 0.02).texture; pm.dispose();
+  const cible = pm.fromScene(s, 0.02), t = cible.texture; pm.dispose(); t.userData.cible = cible;
+  s.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
   return t;
 }
 
-export function soleil(scene, couleur, force, de, demi = 9, definition = 2048) {
+export function soleil(scene, couleur, force, de, demi = 9, definition = PETIT ? 1024 : 2048) {
   const l = new THREE.DirectionalLight(couleur, force); l.position.set(...de); l.castShadow = true;
   l.shadow.mapSize.setScalar(definition); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.03; l.shadow.radius = 4;
   Object.assign(l.shadow.camera, { left: -demi, right: demi, top: demi, bottom: -demi, near: 1, far: 70 });

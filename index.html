@@ -84,6 +84,8 @@ main,footer{position:relative;z-index:1}
 .plat .repli{opacity:1}
 .plat .monde,.plat #haut,.plat #lancement,.monde.plat{height:auto}
 .plat #toile{display:none}
+.perdu .repli{opacity:1}
+.perdu #toile{visibility:hidden}
 .descendre{position:absolute;left:50%;bottom:26px;width:26px;height:42px;margin-left:-13px;border:2px solid #ffffffb3;border-radius:14px}
 .descendre::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:goutte 1.8s infinite}
 @keyframes goutte{0%{transform:none;opacity:0}30%{opacity:1}80%,100%{transform:translateY(15px);opacity:0}}
@@ -150,6 +152,7 @@ footer{background:#031226;padding-block:36px}
 footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
 footer a{padding:10px 0;text-decoration:none}
 
+@media(pointer:coarse){.fenetre img{scale:1;will-change:auto}.btn:hover{transform:none}}
 @media(max-width:860px){
  header nav a:not(.btn-nav){display:none}
  .duo,.duo.inv,.tete{grid-template-columns:minmax(0,1fr)}
@@ -367,7 +370,7 @@ $('heure').addEventListener('input',()=>{touche=true;regler()});regler();
 
 /* Animations de la page */
 let touche=false;
-const vivant=!calme.matches;
+const vivant=!calme.matches,doigt=matchMedia('(pointer:coarse)').matches;
 const balai=()=>{const d=performance.now();const pas=n=>{if(touche)return;const k=Math.min(1,(n-d)/2600);$('heure').value=50+Math.sin(k*Math.PI*2)*38*(1-k*.35);regler();if(k<1)requestAnimationFrame(pas)};requestAnimationFrame(pas)};
 const compte=b=>{const n=+b.dataset.n,d=performance.now();const pas=t=>{const k=Math.min(1,(t-d)/1400);b.textContent=Math.round(n*(1-Math.pow(1-k,4)))+(k===1?b.dataset.s:'');if(k<1)requestAnimationFrame(pas)};requestAnimationFrame(pas)};
 document.querySelectorAll('.modes .vient').forEach((e,i)=>e.style.setProperty('--d',i*.1+'s'));
@@ -375,7 +378,7 @@ const voir=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){vo
 document.querySelectorAll('.vient').forEach(e=>voir.observe(e));
 const glisse=[...document.querySelectorAll('[data-glisse]')];
 const scenes=[...document.querySelectorAll('.monde')];
-const defile=()=>{const h=document.documentElement;h.classList.toggle('defile',scrollY>40);h.classList.toggle('plein',!scenes.some(e=>{const r=e.getBoundingClientRect();return r.top<=40&&r.bottom>40}));$('jauge').style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;if(vivant)for(const g of glisse){const r=g.getBoundingClientRect();g.style.setProperty('--p',((r.top+r.height/2)/innerHeight-.5)*-9+'%')}};
+const defile=()=>{const h=document.documentElement;h.classList.toggle('defile',scrollY>40);h.classList.toggle('plein',!scenes.some(e=>{const r=e.getBoundingClientRect();return r.top<=40&&r.bottom>40}));$('jauge').style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;if(vivant&&!doigt)for(const g of glisse){const r=g.getBoundingClientRect();g.style.setProperty('--p',((r.top+r.height/2)/innerHeight-.5)*-9+'%')}};
 addEventListener('scroll',defile,{passive:true});defile();
 if(vivant)for(const p of document.querySelectorAll('[data-penche]')){p.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=p.getBoundingClientRect();p.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*9+'deg');p.style.setProperty('--rx',((e.clientY-r.top)/r.height-.5)*-7+'deg')});p.addEventListener('pointerleave',()=>{p.style.setProperty('--ry','0deg');p.style.setProperty('--rx','0deg')})}
 }
