@@ -129,7 +129,7 @@ main,footer{position:relative;z-index:1}
 .fleches button:hover{background:#ffffff1f}
 
 #plusieurs{background:#17332f}
-.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:clamp(36px,4.5vw,64px);padding:0;list-style:none}
+.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px;margin-top:clamp(36px,4.5vw,64px);padding:0;list-style:none}
 .modes li{border-top:2px solid #6fae9f;padding-top:14px}
 .modes p{margin-top:6px}
 
@@ -282,6 +282,7 @@ footer a{padding:10px 0;text-decoration:none}
     <li class="vient"><h3>Découverte</h3><p>Aucune attaque et des gisements riches, pour apprendre tranquille.</p></li>
     <li class="vient"><h3>Classique</h3><p>Une faune à surveiller et des voisins avec qui traiter.</p></li>
     <li class="vient"><h3>Survie</h3><p>Ressources rares, faune hostile et voisins belliqueux.</p></li>
+    <li class="vient"><h3>Désert</h3><p>Du sable et une seule petite source. Sème, arrose et fais revenir la vie.</p></li>
     <li class="vient"><h3>Créatif</h3><p>Tout est débloqué et gratuit. Météorites sur commande.</p></li>
   </ul>
 </div></section>
@@ -291,16 +292,17 @@ footer a{padding:10px 0;text-decoration:none}
     <h2 class="vient">La planète a un prix. Le jeu, non.</h2>
     <p>Télécharge-le et joue : pas de compte, pas de paiement. Le jeu est encore en chantier, attends-toi à croiser quelques bugs.</p>
     <details id="aide-mac"><summary>Le Mac refuse de l'ouvrir ?</summary><p>Le jeu n'est pas encore signé auprès d'Apple. Décompresse le fichier, ouvre le jeu une fois, puis va dans Réglages Système, Confidentialité et sécurité, et clique sur « Ouvrir quand même ».</p></details>
-    <details id="aide-windows"><summary>Windows affiche un écran bleu ?</summary><p>Windows ne connaît pas encore le jeu. Décompresse le fichier, lance ProjectFoundry.exe, clique sur « Informations complémentaires », puis sur « Exécuter quand même ».</p></details>
+    <details id="aide-windows"><summary>Windows affiche un écran bleu ?</summary><p>Windows ne connaît pas encore le jeu. Décompresse tout le fichier, garde ProjectFoundry.exe et ProjectFoundry.pck dans le même dossier, lance ProjectFoundry.exe, clique sur « Informations complémentaires », puis sur « Exécuter quand même ».</p></details>
   </div>
   <div class="boite vient">
     <div class="prix" id="prix">Bientôt disponible</div>
     <div class="actions" id="versions" hidden></div>
     <p id="version" hidden></p>
     <ul>
-      <li>En français, anglais et portugais</li>
+      <li>En français, anglais, portugais et albanais</li>
       <li>Tutoriel en 40 chapitres</li>
       <li>1 à 4 joueurs en réseau local</li>
+      <li>Une histoire à découvrir de ruine en ruine</li>
       <li>Industrial Empires et Genetic Revolution</li>
       <li>Bases sous-marines et voyage lunaire</li>
       <li>macOS 11 ou plus récent</li>
@@ -319,7 +321,7 @@ footer a{padding:10px 0;text-decoration:none}
 {
 /* À REMPLIR à chaque nouvelle version. Une version sans « lien » n'est pas proposée ;
    si aucune n'a de lien, la page annonce « Bientôt disponible ». */
-const JEU={version:'1.33',mac:{lien:'https://github.com/DkmGhost/project-foundry/releases/latest/download/ProjectFoundry-macOS.zip',taille:'810 Mo'},windows:{lien:'https://github.com/DkmGhost/project-foundry/releases/latest/download/ProjectFoundry-Windows.zip',taille:'790 Mo'}};
+const JEU={version:'1.37',mac:{lien:'https://github.com/DkmGhost/project-foundry/releases/latest/download/ProjectFoundry-macOS.zip',taille:'880 Mo'},windows:{lien:'https://github.com/DkmGhost/project-foundry/releases/latest/download/ProjectFoundry-Windows.zip',taille:'860 Mo'}};
 
 const $=i=>document.getElementById(i);
 {
